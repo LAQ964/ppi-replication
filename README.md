@@ -8,7 +8,7 @@
 
 | 想做什么 | 入口 | 需要哪些数据 |
 |---|---|---|
-| 核对正文表 5.1–5.7、补充表 C.6–C.11 和 3 张实验图 | `python reproduce.py check` | 仓库内汇总表，Python 标准库即可 |
+| 核对表 5.1–5.7、表 6.1 的总体值与频率、补充表 C.1–C.11 和 3 张实验图 | `python reproduce.py check` | 仓库内汇总表，Python 标准库即可 |
 | 从逐条观测复算银行诊断、脉冲星选择效应和收益区间 | `python reproduce.py examples` | 仓库内评分，安装依赖后可离线运行 |
 | 重跑某组实验 | `python reproduce.py experiment --group budget` | 见[实验索引](docs/EXPERIMENTS.md) |
 | 从固定评分重跑全部统计实验，核对 18 份汇总结果 | `python reproduce.py full --jobs 4` | 另需 3 份上游评分文件，见[数据说明](docs/DATA.md) |
@@ -28,7 +28,7 @@ python -m unittest discover -s tests -v
 python reproduce.py examples
 ```
 
-看到 `PASS check` 表示汇总表与稿件显示值一致。看到 `PASS examples` 表示重新生成的示例与留存结果一致。GitHub Actions 自动执行这两项和单元测试。
+看到 `PASS check` 表示汇总表与稿件显示值一致。看到 `PASS examples` 表示表 6.1 的单次抽样及其余示例与留存结果一致。GitHub Actions 自动执行这两项和单元测试。
 
 ### 一个可核对的例子
 

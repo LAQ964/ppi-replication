@@ -2,7 +2,7 @@
 
 import numpy as np
 from pathlib import Path
-import csv, sys
+import csv, json, sys
 
 D = Path(__file__).resolve().parents[1] / "data"
 z = 1.959963984540054
@@ -41,14 +41,14 @@ def bank():
         a = m(r) + w * m(u)
         h = z * np.sqrt(s(r) ** 2 / 400 + w * w * s(u) ** 2 / 6400)
         print("interval", w, a, a - h, a + h)
-    for eta, ref in [
-        (0, [0.0207, 0.0089, 0.0325, 0.0171]),
-        (0.1, [-0.0012, -0.0117, 0.0092, -0.0030]),
-    ]:
+    records = json.loads((D / "reference/companion_digits.json").read_text())["6.1"]
+    for row in records:
+        eta = float(row[0]) / 100
+        ref = list(map(float, row[1:5]))
         d, l, h, se = diag(y[i], f[i], 6400, eta)
         true = (1 - eta) ** 2 * y.var() - (y - f).var() - f.var() / 16
         print("eta", eta, d, l, h, se, true)
-        assert np.allclose([d, l, h, true], ref, atol=0.00005)
+        assert np.allclose([d, l, h, true], ref, atol=0.00005, rtol=0)
 
 
 def overlap(R, seed):

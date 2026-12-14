@@ -1,4 +1,4 @@
-"""Compare saved digits for all seven Chapter 5 tables to aggregate records."""
+"""Compare saved digits for the main and companion tables to aggregate records."""
 
 import re, sys, json, csv
 from pathlib import Path
@@ -50,8 +50,12 @@ else:
 
 
 def compare(i, rows):
-    assert len(rows) == len(paper[i - 1])
-    for line, (expected, actual) in enumerate(zip(paper[i - 1], rows), 1):
+    check_rows(f"5.{i}", paper[i - 1], rows)
+
+
+def check_rows(i, digits, rows):
+    assert len(rows) == len(digits), i
+    for line, (expected, actual) in enumerate(zip(digits, rows), 1):
         assert len(expected) == len(actual), (i, line, expected, actual)
         for x, y in zip(expected, actual):
             places = len(x.split(".")[1]) if "." in x else 0
@@ -61,7 +65,7 @@ def compare(i, rows):
                 x,
                 y,
             )
-    print(f"5.{i}: {len(rows)} rows checked")
+    print(f"{i}: {len(rows)} rows checked")
 
 
 a = load("v5_reproduction")
@@ -171,3 +175,78 @@ for k in range(0, 81, 20):
         [k, r["total"]] + [pct(r, t) for t in ["bias", "sd", "meanSE", "cover"]]
     )
 compare(7, rows)
+
+
+# Appendix tables C.1–C.5 are typeset inline. Compare with the precision
+# printed in the manuscript, including signs and half-unit rounding ties.
+extra = json.loads((D / "companion_digits.json").read_text(encoding="utf8"))
+a = load("CD_result")
+rows = []
+for panel in ("web-hgb", "power_tree"):
+    for N in (400, 800):
+        methods = [
+            get(a, panel=panel, N=N, method=m, ref="label")
+            for m in ("raw", "aipw", "bounded")
+        ]
+        rows.append(
+            [N] + [pct(r, k) for k in ("width_ratio", "cover") for r in methods]
+        )
+check_rows("C.1", extra["C.1"], rows)
+
+a = load("forest_decomposition")
+rows = []
+for part, sign in (("pool", -1), ("room", -1), ("weight_variation", 1), ("reuse", 1)):
+    r = get(
+        a,
+        tag="confirm",
+        n=200,
+        N=1396,
+        split="iid",
+        scale=1.0,
+        se_type="native",
+        part=part,
+    )
+    rows.append([sign * pct(r, "scaled"), pct(r, "scaled_se")])
+check_rows("C.2", extra["C.2"], rows)
+
+a = load("objectives")
+b = load("v5_controls")
+small, controls = [], []
+for data in ("power", "bike", "material", "wine", "census"):
+    x, y, z = [
+        get(a, data=data, task=t, n=n, method="iso", ref="line")
+        for t, n in (("threshold", 80), ("mean", 400), ("threshold", 400))
+    ]
+    small.append([x["mse_ratio"]] + [pct(r, "coverage") for r in (x, y, z)])
+    mean = get(b, data=data, cutid=-1, method="mean_iso", n=400, ref="mean_line")
+    event = [
+        get(b, data=data, cutid=1, method=m, n=400, ref="mean_line")
+        for m in ("step", "clipped", "mean_iso", "cdf_fixed")
+    ]
+    controls.append(
+        [r["ratio_mse"] for r in [mean] + event]
+        + [pct(r, "coverage") for r in (mean, event[2])]
+    )
+check_rows("C.3", extra["C.3"], small)
+check_rows("C.4", extra["C.4"], controls)
+
+a = load("quota")
+rows = []
+for pool in (0, 1):
+    for rule in ("prop", 2, 5, 10, 20, "merge6"):
+        row = [rule] if isinstance(rule, int) else []
+        for method in ("label", "resid"):
+            r = get(a, m=400, pool=pool, rule=rule, method=method)
+            row.extend([pct(r, "width"), pct(r, "coverage")])
+        rows.append(row)
+check_rows("C.5", extra["C.5"], rows)
+
+# The one-draw estimates and endpoints are independently tested in examples.py.
+a = load("decide")
+rows = []
+for eta in (0.0, 0.1):
+    r = get(a, panel="bank", n=400, N=6400, eta=eta)
+    rows.append([100 * eta, r["d"], pct(r, "ambiguous")])
+check_rows(
+    "6.1 (population and frequency)", [[r[0], *r[-2:]] for r in extra["6.1"]], rows
+)

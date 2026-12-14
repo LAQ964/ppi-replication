@@ -13,7 +13,7 @@ python reproduce.py experiment --group budget
 | 位置 | 组名 | 设计和对照 | 汇总文件（省略 .csv） | 额外输入 |
 |---|---|---|---|---|
 | 表 5.1 | published | 文献复现，每套评分按 10 档标签量随机划分，比较 6 种方法 | v5_reproduction、v5_pairs | 全部三份 |
-| 图 5.1、补充图 C.1 | budget | 400 个标签，16 档额外评分量，考察理论分界附近的宽度与覆盖 | CD_result | 无 |
+| 图 5.1、补充图 C.1 和表 C.1 | budget | 400 个标签，16 档额外评分量，考察理论分界附近的宽度与覆盖 | CD_result | 无 |
 | 补充图 C.1 | synthetic | 改变真实信号强度、预测尺度和样本量，检验原始 PPI 与调权的差别 | final_summary | 无 |
 | 表 5.2、补充表 C.2 | forest | 森林数据，区分随机划分与两份独立样本，分解调权的影响 | forest_results、forest_decomposition | forest |
 | 表 5.3 | weights | 在五组评分中比较固定权重、总体最优权重、估计权重和截断权重 | means | 无 |
@@ -25,7 +25,7 @@ python reproduce.py experiment --group budget
 | 表 5.7、补充表 C.8 | overlap | 配对保持推断样本不变，逐步替换用于诊断的标签 | control12000、control120000 | 无 |
 | 表 6.1、补充表 C.9 | diagnosis | 估计方差收益并评估诊断区间，表 6.1 的单轮抽样另见 examples.py | decide | 无 |
 | 补充表 C.11 | gains | 估计标准差的相对降低幅度，记录失效与两侧漏盖 | gains | 无 |
-| 阈值概率图 | 汇总时生成 | 对三套回归评分各分 20 组，比较经验比例和预测概率 | targets-source | 无 |
+| 补充图 C.2 | 汇总时生成 | 对三套回归评分各分 20 组，比较经验比例和预测概率 | targets-source | 无 |
 
 位置列表示相关实验。自动核对范围以[下方说明](#复算与核对)为准。
 
@@ -39,7 +39,7 @@ python reproduce.py experiment --group budget
 
 ## 复算与核对
 
-1. `check` 读取 [reference](../data/reference/) 中的留存结果，按 [paper_digits.json](../data/reference/paper_digits.json) 核对正文 7 张表的数字，误差不超过末位舍入的半个单位。另生成 6 份补充表数据行和 3 张 TikZ 实验图，逐份与 [expected](../data/expected/) 比较。若持有同版正文 TeX，可用 `python tools/verify.py path/to/main.tex` 直接读取其表格。
+1. `check` 读取 [reference](../data/reference/) 中的留存结果，依据 [paper_digits.json](../data/reference/paper_digits.json) 和 [companion_digits.json](../data/reference/companion_digits.json) 核对表 5.1–5.7、表 C.1–C.5 和表 6.1 的总体值与重复抽样频率，误差不超过末位舍入的半个单位。另生成 6 份补充表数据行和 3 张 TikZ 实验图，逐份与 [expected](../data/expected/) 比较。若持有同版正文 TeX，可用 `python tools/verify.py path/to/chapter5.tex` 直接读取其表格。
 2. `examples` 独立抽样复算表 6.1 的诊断、12,000 与 120,000 轮的重叠实验及 6 组收益区间。它适合在安装依赖后快速确认环境。
 3. `full` 先校验输入并启动全部实验，再执行 `collect`。汇总阶段逐列比较 18 张 CSV，数值容差为绝对 1e-9、相对 1e-8，随后用复算结果核对稿件。实验程序固定种子，同一组的并行顺序不影响种子。
 4. 补充图 C.1 另用 `sim.csv`、`budget52.csv` 和 `catalog.csv` 中留存的绘图序列。全量运行时，合成对照复核 620 个数值，预算实验复核 192 个数值，汇总程序从观测池重算标准差和理论分界点。图表检查只覆盖图中呈现的统计内容和 TeX 文件，未编译整篇论文。
