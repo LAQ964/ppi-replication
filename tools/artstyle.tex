@@ -1,0 +1,38 @@
+% 黑白图表样式。数学字体沿用正文。字体文件不随工程分发。
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,plotmarks}
+\IfFileExists{figfonts/times.ttf}{%
+  \newfontfamily\figlatin[Path=figfonts/,BoldFont=timesbd.ttf]{times.ttf}
+}{\IfFontExistsTF{Times New Roman}{\newfontfamily\figlatin{Times New Roman}}{%
+  \newfontfamily\figlatin[BoldFont=texgyretermes-bold.otf]{texgyretermes-regular.otf}}}
+\IfFileExists{figfonts/simsun.ttc}{%
+  \newCJKfontfamily\fighan[Path=figfonts/,FontIndex=0]{simsun.ttc}
+}{\IfFontExistsTF{SimSun}{\newCJKfontfamily\fighan{SimSun}}{\newcommand{\fighan}{\songti}}}
+\newcommand{\artfont}{\normalfont\figlatin\fighan}
+\newcommand{\artsize}{\artfont\fontsize{9.5pt}{12pt}\selectfont}
+\newcommand{\artrule}{\setlength{\heavyrulewidth}{.75pt}\setlength{\lightrulewidth}{.42pt}\setlength{\cmidrulewidth}{.34pt}\setlength{\aboverulesep}{2.2pt}\setlength{\belowrulesep}{2.2pt}\setlength{\tabcolsep}{3.1pt}}
+\newcommand{\tabletitle}[2]{\artfont\artrule\linespread{1.10}\fontsize{10.5pt}{13.6pt}\selectfont
+  \renewcommand{\arraystretch}{1.09}{\centering #1\quad #2\par}\vspace{4pt}\noindent\ignorespaces}
+\newcommand{\tabnote}[1]{\par\vspace{3pt}{\linespread{1.02}\artsize\noindent 注\quad #1\par}}
+\newcommand{\figtitle}[2]{\par\vspace{4pt}{\artfont\fontsize{10.5pt}{14pt}\selectfont\centering #1\quad #2\par}}
+\newcommand{\figdraw}[1]{{\centering\artsize\input{figures/#1.tex}\par}}
+\tikzset{
+  study/.style={x=1pt,y=1pt,line width=.45pt,inner sep=0pt,outer sep=0pt,font=\artsize},
+  rulebase/.style={line width=.45pt,dash pattern=on 1.1pt off 1.85pt},
+  bound/.style={line width=.42pt,dash pattern=on 3pt off 1.6pt on .5pt off 1.6pt},
+  rawcurve/.style={line width=.75pt},
+  altcurve/.style={line width=.64pt,dash pattern=on 4pt off 2pt},
+  thincurve/.style={line width=.48pt},
+  rawpoint/.style={only marks,mark=o,mark size=1.65pt,mark options={draw=black,fill=white,solid,line width=.58pt}},
+  dotpoint/.style={only marks,mark=*,mark size=1.28pt,mark options={draw=black,fill=black,solid,line width=.32pt}},
+  sqpoint/.style={only marks,mark=square,mark size=2.05pt,mark options={draw=black,solid,line width=.52pt}},
+  smpoints/.style={only marks,mark=*,mark size=1.18pt,mark options={draw=black,fill=black,solid,line width=.28pt}},
+  openpoints/.style={only marks,mark=square,mark size=1.8pt,mark options={draw=black,solid,line width=.48pt}},
+  method/.style={draw,rectangle,line width=.58pt,fill=white,inner sep=2pt,minimum height=22pt,outer sep=0pt},
+  directed/.style={line width=.56pt,-{Latex[length=5.2pt,width=4.2pt]}},
+  training/.style={directed,dash pattern=on 3.5pt off 2.3pt}
+}
+
+\makeatletter
+\newcommand{\mapref}[1]{{\def\@cite##1##2{(##1)}\cite{#1}}}
+\makeatother
